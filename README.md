@@ -1,219 +1,143 @@
-# Video Analyzer CLI v2.0
+# 🎬 Video Analyzer
 
-Command-line interface for the Video Analyzer Skill (Enhanced Version).
+<p align="center">
+  <img src="https://img.shields.io/badge/OpenClaw-Skill-blue" alt="OpenClaw Skill">
+  <img src="https://img.shields.io/badge/version-2.0.0-green" alt="Version">
+  <img src="https://img.shields.io/badge/license-MIT-yellow" alt="License">
+</p>
 
-## ⚠️ Token Usage Warning
+智能视频分析工具 - 优先提取字幕，支持 Bilibili AI 字幕，提供标准化报告模板。
 
-**Important**: This tool generates detailed reports that consume significant tokens:
+## ✨ 核心特性
 
-| Video Length | Standard Mode | Detailed Mode | Summary Mode |
-|-------------|---------------|---------------|--------------|
-| 10 minutes | ~15K tokens | ~30K tokens | ~5K tokens |
-| 30 minutes | ~45K tokens | ~90K tokens | ~15K tokens |
-| 60 minutes | ~90K tokens | ~180K tokens | ~30K tokens |
-| 60+ minutes | ~90K+ tokens | ⚠️ May exceed 200K limit | ~30K+ tokens |
+- 🎯 **智能字幕策略**: Bilibili 优先提取官方字幕，其他平台优先原生字幕
+- 🥇 **Bilibili AI 字幕**: 支持 B站 AI 生成字幕 (`ai-zh`, `ai-en` 等)
+- 🍪 **浏览器 Cookie 支持**: 自动检测 Chrome/Safari/Edge Cookie
+- 🔄 **智能降级**: yt-dlp + Cookie → MCP 浏览器自动化 → Faster-Whisper 转录
+- ⚡ **本地转录**: 使用 Faster-Whisper，速度快、隐私性好
+- 🌍 **多语言支持**: 支持 100+ 种语言的自动检测和转录
+- 📊 **完整分析**: 自动生成视频内容摘要、关键词提取、商业洞察
+- 🔒 **隐私优先**: 音频本地处理，不上传至第三方服务
 
-**Recommendation**: 
-- Use **summary mode** for long videos (60+ min)
-- Use **standard mode** for medium videos (30-60 min)
-- Use **detailed mode** only for short videos (<30 min) or important content
+## 🚀 快速开始
 
-The tool automatically estimates token usage and warns when approaching the 200K limit.
-
-## Installation
-
-```bash
-# Add to PATH
-export PATH="$PATH:$HOME/.openclaw/workspace/skills/video-analyzer"
-
-# Or create symlink
-ln -s ~/.openclaw/workspace/skills/video-analyzer/video-analyzer.sh /usr/local/bin/video-analyzer
-```
-
-## Commands
-
-### `video-analyzer analyze <url>` (Standard Mode)
-Analyze a video and generate a standard report (~3000-5000 words per 10min, ~15K tokens).
+### 安装
 
 ```bash
-video-analyzer analyze "https://www.youtube.com/watch?v=st534T7-mdE"
+# 克隆仓库
+git clone https://github.com/shizheh-afk/openclaw-video-analyzer.git
+cd openclaw-video-analyzer
+
+# 添加到 PATH
+export PATH="$PATH:$(pwd)"
 ```
 
-### `video-analyzer analyze <url> --detailed` (Detailed Mode)
-Generate a detailed report with full subtitles and 6-dimension extraction (~6000+ words per 10min, ~30K+ tokens).
-
-⚠️ **Warning**: Long videos (60+ min) may exceed 200K token limit in this mode.
+### 基础用法
 
 ```bash
-video-analyzer analyze "https://www.youtube.com/watch?v=st534T7-mdE" --detailed
+# 分析 Bilibili 视频
+video-analyzer analyze "https://www.bilibili.com/video/BV1RxPQzcEQj/"
+
+# 分析 YouTube 视频（详细模式）
+video-analyzer analyze "https://www.youtube.com/watch?v=VIDEO_ID" --detailed
+
+# 快速摘要模式（推荐长视频）
+video-analyzer analyze "https://www.youtube.com/watch?v=VIDEO_ID" --summary
 ```
 
-### `video-analyzer analyze <url> --summary` (Summary Mode)
-Generate a quick summary only (~1000 words per 10min, ~5K tokens). Recommended for long videos.
+## 📋 命令说明
+
+| 命令 | 描述 | Token 使用 |
+|------|------|-----------|
+| `analyze <url>` | 标准模式分析 | ~3K-5K tokens/min |
+| `analyze <url> --detailed` | 详细模式（含完整字幕） | ~6K+ tokens/min |
+| `analyze <url> --summary` | 快速摘要 | ~1K tokens/min |
+| `subtitles <url>` | 检查可用字幕 | - |
+| `metadata <url>` | 提取视频元数据 | - |
+
+## 📊 报告输出
+
+所有报告保存到: `~/Documents/视频分析/`
+
+**文件命名规则**: `{视频标题}_{platform}.md`
+
+**报告包含**:
+1. 视频基本信息
+2. 内容概述
+3. 视频结构概览（分段）
+4. 详细分段分析
+5. 核心内容提取摘要
+6. 学习价值评估
+7. 批判性分析
+8. 结论与行动计划
+
+## 🛠️ 依赖安装
+
+### macOS
 
 ```bash
-video-analyzer analyze "https://www.youtube.com/watch?v=st534T7-mdE" --summary
+# 安装 Python 依赖
+pip3 install yt-dlp faster-whisper
+
+# 安装 FFmpeg
+brew install ffmpeg
 ```
 
-### `video-analyzer subtitles <url>`
-Check available subtitles without downloading.
+### Linux
 
 ```bash
-video-analyzer subtitles "https://www.youtube.com/watch?v=st534T7-mdE"
+pip3 install yt-dlp faster-whisper
+sudo apt install ffmpeg
 ```
 
-### `video-analyzer metadata <url>`
-Extract and display video metadata only.
+## 🔧 故障排除
+
+### Bilibili AI 字幕无法下载
 
 ```bash
-video-analyzer metadata "https://www.youtube.com/watch?v=st534T7-mdE"
+# 使用浏览器 Cookie
+yt-dlp --cookies-from-browser chrome --list-subs "B站视频URL"
 ```
 
-### `video-analyzer help`
-Show help message.
+### 模型下载慢
 
 ```bash
-video-analyzer help
+export HF_ENDPOINT=https://hf-mirror.com
 ```
 
-## Options
+## 📖 工作流程
 
-| Option | Description | Token Usage |
-|--------|-------------|-------------|
-| (default) | Standard mode | ~3K-5K tokens/min |
-| `--detailed` | Detailed mode with full subtitles | ~6K+ tokens/min |
-| `--summary` | Quick summary only | ~1K tokens/min |
-| `--lang <code>` | Specify subtitle language priority | - |
-| `--output <dir>` | Custom output directory | - |
-
-**Token Limit**: 200K tokens per session. The tool warns when approaching this limit.
-
-## Language Handling
-
-### Automatic Language Detection
-The tool automatically detects video language and applies appropriate subtitle strategy:
-
-- **Chinese videos** (Bilibili/YouTube): Download Chinese subtitles only
-- **English videos** (YouTube): Download English + Chinese subtitles
-- **Other languages** (YouTube): Download Original + Chinese subtitles
-
-### Why Bilingual?
-1. **Original subtitle**: Captures author's exact meaning for accurate analysis
-2. **Chinese subtitle**: Used for report output and reader comprehension
-3. **Cross-reference**: Improves translation accuracy
-
-## Report Length Standards
-
-| Video Length | Standard Mode | Detailed Mode |
-|-------------|--------------|---------------|
-| 10 minutes | 3,000-5,000 words | 6,000-8,000 words |
-| 30 minutes | 9,000-15,000 words | 18,000-24,000 words |
-| 60 minutes | 18,000-30,000 words | 36,000-48,000 words |
-
-**Minimum**: 300 words/minute  
-**Detailed**: 600+ words/minute
-
-## Six-Dimension Extraction
-
-Detailed reports extract content across 6 dimensions:
-
-1. **Viewpoints**: Author's core arguments and positions
-2. **Recommendations**: Specific actionable advice
-3. **Skills**: Tools, methods, workflows taught
-4. **Theories**: Conceptual models and frameworks
-5. **Cases**: Real-world examples and scenarios
-6. **Warnings**: Common mistakes and pitfalls
-
-## Output Location
-
-All reports saved to: `~/Documents/视频分析/`
-
-Naming convention:
-- Standard: `{视频标题}_{platform}.md`
-- Detailed: `{视频标题}_{platform}_detailed.md`
-
-## Examples
-
-### Example 1: Quick Analysis
-```bash
-video-analyzer analyze "https://www.youtube.com/watch?v=OXf6TpiDwnY"
+```
+视频链接
+    ↓
+Step 1: 识别平台
+    ├── Bilibili → 直接提取官方字幕
+    ├── YouTube → 检查原生字幕
+    └── 其他平台 → 检查原生字幕
+    ↓
+Step 2: 智能字幕提取
+    ↓
+Step 3: 多轮深度分析
+    ↓
+Step 4: 生成结构化报告
 ```
 
-### Example 2: Detailed Report (Recommended)
-```bash
-video-analyzer analyze "https://www.youtube.com/watch?v=st534T7-mdE" --detailed
-```
+## 🤝 贡献
 
-### Example 3: Bilibili Video
-```bash
-video-analyzer analyze "https://www.bilibili.com/video/BV1xx411c7mD"
-```
+欢迎提交 Issue 和 Pull Request！
 
-### Example 4: Check Available Subtitles
-```bash
-video-analyzer subtitles "https://www.youtube.com/watch?v=st534T7-mdE"
-```
+## 📄 许可证
 
-## Troubleshooting
+本项目采用 [MIT License](LICENSE) 开源许可证。
 
-### yt-dlp not found
-```bash
-pip3 install yt-dlp --user
-# or
-brew install yt-dlp
-```
+## 🙏 致谢
 
-### No subtitles available
-- Check if the video has captions enabled
-- Try using `--lang en` for English subtitles
-- Some videos may not have any subtitles
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - 视频下载工具
+- [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper) - 本地语音转录
+- [OpenAI Whisper](https://github.com/openai/whisper) - 语音识别模型
 
-### Permission denied
-```bash
-mkdir -p ~/Documents/视频分析/
-chmod 755 ~/Documents/视频分析/
-```
+---
 
-### Language detection failed
-The tool will default to English for YouTube videos if language cannot be detected.
-
-## Report Structure
-
-Generated reports include:
-
-1. Video Basic Information
-2. Content Overview
-3. Video Structure Overview (segmented)
-4. Detailed Segment Analysis
-   - Subtitle excerpts
-   - Content summary
-   - Core viewpoints
-   - Recommendations
-   - Skills
-   - Cases
-   - Warnings
-5. Core Content Extraction Summary
-6. Learning Value Assessment
-7. Critical Analysis
-8. Conclusions & Action Plan
-
-## Multi-Round Analysis
-
-The tool performs 3 rounds of analysis:
-
-1. **Structure Extraction**: Divides video into time segments
-2. **Deep Content Extraction**: Extracts 6 dimensions of content
-3. **Integration & Synthesis**: Connects concepts and evaluates value
-
-## Cache
-
-Analysis cache is preserved at `/tmp/video-analyzer-{pid}/cache/` for potential re-analysis.
-
-## Version
-
-Video Analyzer Skill v2.0 (Enhanced)
-
-- Bilingual subtitle support
-- Multi-round analysis
-- Six-dimension extraction
-- Flexible report length
+<p align="center">
+  Made with ❤️ for OpenClaw
+</p>
