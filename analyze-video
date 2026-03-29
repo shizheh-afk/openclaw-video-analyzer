@@ -1,0 +1,5 @@
+#!/bin/bash
+# Video Analyzer wrapper script
+
+source ~/.openclaw/venv/bin/activate
+python /Users/jruth/.openclaw/workspace/skills/video-analyzer/analyze_video.py "$@"
